@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "trackr",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "export PATH=$HOME/.rbenv/bin:$PATH && eval \"$(rbenv init -)\" && bundle exec rails server -p 3000"],
+      "port": 3000
+    }
+  ]
+}

@@ -9,6 +9,13 @@ module API
       def status
         render json: { online: true }
       end
+
+      def healthz
+        ActiveRecord::Base.connection.execute('SELECT 1')
+        render json: { status: 'ok', db: 'connected' }
+      rescue StandardError
+        render json: { status: 'ok', db: 'disconnected' }, status: :service_unavailable
+      end
     end
   end
 end

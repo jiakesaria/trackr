@@ -5,24 +5,24 @@
 # Table name: users
 #
 #  id                     :integer          not null, primary key
+#  allow_password_change  :boolean          default(FALSE), not null
+#  current_sign_in_at     :datetime
+#  current_sign_in_ip     :inet
 #  email                  :string
 #  encrypted_password     :string           default(""), not null
-#  reset_password_token   :string
-#  reset_password_sent_at :datetime
-#  allow_password_change  :boolean          default(FALSE), not null
-#  sign_in_count          :integer          default(0), not null
-#  current_sign_in_at     :datetime
-#  last_sign_in_at        :datetime
-#  current_sign_in_ip     :inet
-#  last_sign_in_ip        :inet
 #  first_name             :string           default("")
 #  last_name              :string           default("")
+#  last_sign_in_at        :datetime
+#  last_sign_in_ip        :inet
+#  provider               :string           default("email"), not null
+#  reset_password_sent_at :datetime
+#  reset_password_token   :string
+#  sign_in_count          :integer          default(0), not null
+#  tokens                 :json
+#  uid                    :string           default(""), not null
 #  username               :string           default("")
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
-#  provider               :string           default("email"), not null
-#  uid                    :string           default(""), not null
-#  tokens                 :json
 #
 # Indexes
 #
@@ -37,6 +37,13 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :trackable, :validatable
   include DeviseTokenAuth::Concerns::User
+
+  has_many :owned_projects, class_name: 'Project', foreign_key: :owner_id, dependent: :destroy
+  has_many :project_memberships, dependent: :destroy
+  has_many :member_projects, through: :project_memberships, source: :project
+  has_many :assigned_issues, class_name: 'Issue', foreign_key: :assignee_id, dependent: :nullify
+  has_many :comments, dependent: :destroy
+  has_many :time_logs, dependent: :destroy
 
   validates :uid, uniqueness: { scope: :provider }
 

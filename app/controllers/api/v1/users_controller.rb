@@ -13,6 +13,13 @@ module API
         render :show
       end
 
+      def index
+        skip_authorization
+        skip_policy_scope
+        users = User.order(:first_name, :email)
+        render json: users.as_json(only: %i[id email first_name last_name])
+      end
+
       private
 
       def update_user_params

@@ -80,7 +80,7 @@ group :test do
   gem 'pg_query', '~> 6.2.2'
   gem 'prosopite', '~> 2.2.0'
   gem 'rspec-openapi', '~> 0.26'
-  gem 'rspec-retry', github: 'rootstrap/rspec-retry', branch: 'add-intermittent-callback'
+  gem 'rspec-retry', '~> 0.6.2'
   gem 'selenium-webdriver', '~> 4.44.0'
   gem 'shoulda-matchers', '~> 7.0'
   gem 'simplecov', '~> 0.22.0', require: false

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_04_01_200354) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_05_165543) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -59,6 +59,16 @@ ActiveRecord::Schema[8.1].define(version: 2025_04_01_200354) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["email"], name: "index_admin_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_admin_users_on_reset_password_token", unique: true
+  end
+
+  create_table "comments", force: :cascade do |t|
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.bigint "issue_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["issue_id"], name: "index_comments_on_issue_id"
+    t.index ["user_id"], name: "index_comments_on_user_id"
   end
 
   create_table "flipper_features", force: :cascade do |t|
@@ -167,12 +177,56 @@ ActiveRecord::Schema[8.1].define(version: 2025_04_01_200354) do
     t.index ["scheduled_at"], name: "index_good_jobs_on_scheduled_at", where: "(finished_at IS NULL)"
   end
 
+  create_table "issues", force: :cascade do |t|
+    t.bigint "assignee_id"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "priority", default: "medium", null: false
+    t.bigint "project_id", null: false
+    t.string "status", default: "open", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assignee_id"], name: "index_issues_on_assignee_id"
+    t.index ["project_id"], name: "index_issues_on_project_id"
+  end
+
+  create_table "project_memberships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "project_id", null: false
+    t.string "role", default: "viewer", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["project_id", "user_id"], name: "index_project_memberships_on_project_id_and_user_id", unique: true
+    t.index ["project_id"], name: "index_project_memberships_on_project_id"
+    t.index ["user_id"], name: "index_project_memberships_on_user_id"
+  end
+
+  create_table "projects", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.bigint "owner_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_id"], name: "index_projects_on_owner_id"
+  end
+
   create_table "settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "key", null: false
     t.datetime "updated_at", null: false
     t.string "value"
     t.index ["key"], name: "index_settings_on_key", unique: true
+  end
+
+  create_table "time_logs", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.decimal "hours", precision: 6, scale: 2, null: false
+    t.bigint "issue_id", null: false
+    t.text "note"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["issue_id"], name: "index_time_logs_on_issue_id"
+    t.index ["user_id"], name: "index_time_logs_on_user_id"
   end
 
   create_table "users", id: :serial, force: :cascade do |t|
@@ -200,4 +254,13 @@ ActiveRecord::Schema[8.1].define(version: 2025_04_01_200354) do
   end
 
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "comments", "issues"
+  add_foreign_key "comments", "users"
+  add_foreign_key "issues", "projects"
+  add_foreign_key "issues", "users", column: "assignee_id"
+  add_foreign_key "project_memberships", "projects"
+  add_foreign_key "project_memberships", "users"
+  add_foreign_key "projects", "users", column: "owner_id"
+  add_foreign_key "time_logs", "issues"
+  add_foreign_key "time_logs", "users"
 end

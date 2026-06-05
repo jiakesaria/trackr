@@ -12,12 +12,21 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1, defaults: { format: :json } do
       get :status, to: 'health#status'
+      get :healthz, to: 'health#healthz'
       resources :impersonations, only: %i[create], constraints: Impersonation::EnabledConstraint.new
       devise_scope :user do
         resource :user, only: %i[update show]
       end
+      get 'users', to: 'users#index'
       resources :settings, only: [] do
         get :must_update, on: :collection
+      end
+      resources :projects do
+        resources :memberships, only: %i[index create update destroy]
+        resources :issues do
+          resources :comments, only: %i[index show create update destroy]
+          resources :time_logs, only: %i[index show create update destroy]
+        end
       end
     end
   end
@@ -33,4 +42,8 @@ Rails.application.routes.draw do
 
   mount Rswag::Ui::Engine => '/api-docs'
   mount Rswag::Api::Engine => '/api-docs'
+
+  # Serve React SPA for all non-API routes
+  get '*path', to: 'pages#index', constraints: ->(req) { !req.path.start_with?('/api', '/admin', '/rails') }
+  root to: 'pages#index'
 end
